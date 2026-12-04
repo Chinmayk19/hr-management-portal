@@ -2,6 +2,14 @@ import express from "express";
 import { getEmployees, getEmployeeById, createEmployee, updateEmployee, deleteEmployee, restoreEmployee } from "../controllers/employee.controller.js";
 
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { validate } from "../middlewares/validate.middleware.js";
+
+
+import {
+  createEmployeeSchema,
+  updateEmployeeSchema,
+} from "../validations/employee.validation.js";
+
 
 const router = express.Router();
 
@@ -13,10 +21,10 @@ router.get("/", getEmployees);
 router.get("/:id", getEmployeeById);
 
 // Create employee
-router.post("/", createEmployee);
+router.post("/", validate(createEmployeeSchema), createEmployee);
 
 // Update employee
-router.patch("/:id", updateEmployee);
+router.patch("/:id", validate(updateEmployeeSchema), updateEmployee);
 
 // Delete employee
 router.delete("/:id", deleteEmployee);

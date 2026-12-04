@@ -152,48 +152,21 @@ export const createEmployee = async (req, res) => {
   });
 };
 
-const allowedFields = ["firstName", "lastName", "department", "designation", "salary", "status"];
-
 export const updateEmployee = async (req, res) => {
   const { id } = req.params;
-
-  if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid request body",
-    });
-  }
-
-  const requestedFields = Object.keys(req.body);
-
-  // Reject empty requests
-  if (requestedFields.length === 0) {
-    return res.status(400).json({
-      success: false,
-      message: "No fields provided for update",
-    });
-  }
-
-  // Reject unsupported fields
-  const invalidFields = requestedFields.filter((field) => !allowedFields.includes(field));
-
-  if (invalidFields.length > 0) {
-    return res.status(400).json({
-      success: false,
-      message: `Invalid fields: ${invalidFields.join(", ")}`,
-    });
-  }
 
   const updatedEmployee = await Employee.findOneAndUpdate(
     {
       _id: id,
       isDeleted: false,
     },
-    { $set: req.body },
+    {
+      $set: req.body,
+    },
     {
       returnDocument: "after",
       runValidators: true,
-    },
+    }
   );
 
   if (!updatedEmployee) {
