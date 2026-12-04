@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import User from "../models/user.model.js";
+import { env } from "../config/env.js";
 
 export const authenticate = async (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -20,7 +21,7 @@ export const authenticate = async (req, res, next) => {
   let decoded;
 
   try {
-    decoded = jwt.verify(token, process.env.JWT_SECRET, {
+    decoded = jwt.verify(token, env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
   } catch (error) {

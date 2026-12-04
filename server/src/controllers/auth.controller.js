@@ -1,28 +1,12 @@
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
+import { env } from "../config/env.js";
 
 export const login = async (req, res) => {
-  const { email, password } = req.body ?? {};
+  const { email, password } = req.body;
 
-  // Validate credentials
-  if (
-    typeof email !== "string" ||
-    !email.trim() ||
-    typeof password !== "string" ||
-    !password ||
-    Buffer.byteLength(password) > 72
-  ) {
-    return res.status(400).json({
-      success: false,
-      message: "Valid email and password are required",
-    });
-  }
-
-  // Find user
-  const user = await User.findOne({
-    email: email.trim().toLowerCase(),
-  }).select("+password");
+  const user = await User.findOne({ email }).select("+password");
 
   if (!user || !user.isActive) {
     return res.status(401).json({
@@ -31,7 +15,6 @@ export const login = async (req, res) => {
     });
   }
 
-  // Verify password
   const isPasswordValid = await bcrypt.compare(
     password,
     user.password
@@ -44,12 +27,11 @@ export const login = async (req, res) => {
     });
   }
 
-  // Generate JWT token
   const token = jwt.sign(
     { userId: user._id.toString() },
-    process.env.JWT_SECRET,
+    env.JWT_SECRET,
     {
-      expiresIn: process.env.JWT_EXPIRES_IN,
+      expiresIn: env.JWT_EXPIRES_IN,
       algorithm: "HS256",
     }
   );
