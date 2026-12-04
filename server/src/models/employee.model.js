@@ -62,6 +62,13 @@ const employeeSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+employeeSchema.index({ department: 1 });
+
+employeeSchema.index({
+  isDeleted: 1,
+  department: 1,
+  status: 1,
+});
 
 const Employee = mongoose.model("Employee", employeeSchema);
 

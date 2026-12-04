@@ -100,7 +100,7 @@ export const getEmployees = async (req, res) => {
     _id: sortDirection,
   };
   const [employees, totalEmployees] = await Promise.all([
-    Employee.find(filter).sort(sort).skip(skip).limit(limit),
+    Employee.find(filter).sort(sort).skip(skip).limit(limit).lean(),
     Employee.countDocuments(filter),
   ]);
 
@@ -126,7 +126,7 @@ export const getEmployeeById = async (req, res) => {
   const employee = await Employee.findOne({
     _id: id,
     isDeleted: false,
-  });
+  }).lean();
 
   if (!employee) {
     return res.status(404).json({
