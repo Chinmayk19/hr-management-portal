@@ -6,6 +6,7 @@ import {
 export const invalidateEmployeeCache = async (employeeId) => {
   const operations = [
     deleteCacheByPattern("employees:list:*"),
+    deleteCache("employees:dashboard:stats"),
   ];
 
   if (employeeId) {
