@@ -7,6 +7,10 @@ export const redisClient = createClient({
   socket: {
     connectTimeout: 5000,
     reconnectStrategy: (retries) => {
+      if (retries >= 10) {
+        return new Error("Redis maximum reconnection attempts reached");
+      }
+
       return Math.min(retries * 200, 3000);
     },
   },
