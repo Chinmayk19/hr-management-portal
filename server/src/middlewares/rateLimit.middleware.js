@@ -4,7 +4,17 @@ import { redisClient } from "../config/redis.js";
 
 const createRedisStore = (prefix) => {
   return new RedisStore({
-    sendCommand: (...args) => redisClient.sendCommand(args),
+    sendCommand: (...args) => {
+      if (!redisClient.isReady) {
+        throw new Error("Redis is unavailable");
+      }
+
+      return redisClient
+        .withCommandOptions({
+          abortSignal: AbortSignal.timeout(500),
+        })
+        .sendCommand(args);
+    },
     prefix,
   });
 };
