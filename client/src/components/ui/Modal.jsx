@@ -9,13 +9,23 @@ const sizes = {
   xl: "max-w-4xl",
 };
 
-const Modal = ({ isOpen, onClose, title, description, children, size = "md", isSubmitting = false }) => {
+const Modal = ({
+  isOpen,
+  onClose,
+  title,
+  description,
+  children,
+  size = "md",
+  isSubmitting = false,
+}) => {
   const dialogRef = useRef(null);
   const titleId = useId();
   const descriptionId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
+
+    if (!dialog) return;
 
     if (isOpen && !dialog.open) {
       dialog.showModal();
@@ -39,25 +49,35 @@ const Modal = ({ isOpen, onClose, title, description, children, size = "md", isS
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      aria-describedby={description ? descriptionId : undefined}
+      aria-describedby={
+        description ? descriptionId : undefined
+      }
       onCancel={handleCancel}
       className={cn(
-        "fixed inset-0 m-auto w-[calc(100%-2rem)]",
-        "max-h-[90dvh] overflow-hidden rounded-xl",
+        "fixed inset-0 m-auto w-[calc(100%-1rem)] sm:w-[calc(100%-2rem)]",
+        "max-h-[calc(100dvh-1rem)] sm:max-h-[90dvh]",
+        "overflow-hidden rounded-xl",
         "border border-border bg-surface text-text-primary",
         "p-0 shadow-xl backdrop:bg-black/50",
-        sizes[size],
+        sizes[size]
       )}
     >
-      <div className="flex max-h-[90dvh] flex-col">
-        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border p-5">
-          <div>
-            <h2 id={titleId} className="text-lg font-semibold">
+      <div className="flex max-h-[calc(100dvh-1rem)] min-w-0 flex-col sm:max-h-[90dvh]">
+
+        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border p-3 sm:p-5">
+          <div className="min-w-0 flex-1">
+            <h2
+              id={titleId}
+              className="wrap-anywhere text-base font-semibold sm:text-lg"
+            >
               {title}
             </h2>
 
             {description && (
-              <p id={descriptionId} className="mt-1 text-sm text-text-secondary">
+              <p
+                id={descriptionId}
+                className="mt-1 wrap-anywhere text-sm text-text-secondary"
+              >
                 {description}
               </p>
             )}
@@ -68,13 +88,15 @@ const Modal = ({ isOpen, onClose, title, description, children, size = "md", isS
             aria-label="Close modal"
             onClick={handleClose}
             disabled={isSubmitting}
-            className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-secondary hover:bg-background disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-secondary hover:bg-background disabled:cursor-not-allowed disabled:opacity-50 sm:size-8"
           >
             <X size={20} />
           </button>
         </div>
 
-        <div className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto p-5">{isOpen && children}</div>
+        <div className="min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain p-3 sm:p-5">
+          {isOpen && children}
+        </div>
       </div>
     </dialog>
   );
