@@ -14,6 +14,7 @@ const EmployeeTable = ({
   onView,
   onEdit,
   onDelete,
+  scrollResetKey,
 }) => {
   const columns = useMemo(
     () =>
@@ -34,6 +35,7 @@ const EmployeeTable = ({
       emptyMessage="No employees found."
       sorting={sorting}
       onSortingChange={onSortingChange}
+      scrollResetKey={scrollResetKey}
     />
   );
 };
