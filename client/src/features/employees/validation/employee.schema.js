@@ -2,13 +2,25 @@ import { z } from "zod";
 import { EMPLOYEE_STATUSES } from "../constants/employee.constants";
 
 const editableFields = {
-  firstName: z.string().trim().min(1, "First name is required"),
+  firstName: z
+    .string()
+    .trim()
+    .min(1, "First name is required"),
 
-  lastName: z.string().trim().min(1, "Last name is required"),
+  lastName: z
+    .string()
+    .trim()
+    .min(1, "Last name is required"),
 
-  department: z.string().trim().min(1, "Department is required"),
+  department: z
+    .string()
+    .trim()
+    .min(1, "Department is required"),
 
-  designation: z.string().trim().min(1, "Designation is required"),
+  designation: z
+    .string()
+    .trim()
+    .min(1, "Designation is required"),
 
   salary: z
     .number({ error: "Enter a valid salary" })
@@ -36,6 +48,12 @@ export const createEmployeeSchema = z.object({
   }),
 
   ...editableFields,
+
+  status: z
+    .literal("Active", {
+      error: "New employees must have Active status",
+    })
+    .default("Active"),
 });
 
 export const updateEmployeeSchema = z.object(editableFields);

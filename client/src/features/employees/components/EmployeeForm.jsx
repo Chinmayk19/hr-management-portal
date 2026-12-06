@@ -135,17 +135,32 @@ const EmployeeForm = ({
             })}
           />
 
-          <Select
-            label="Status"
-            options={statusOptions}
-            error={errors.status?.message}
-            {...register("status")}
-          />
+          {isEditMode ? (
+            <Select
+              label="Status"
+              options={statusOptions}
+              placeholder=""
+              error={errors.status?.message}
+              {...register("status")}
+            />
+          ) : (
+            <Input
+              label="Status"
+              readOnly
+              className="bg-background cursor-not-allowed"
+              error={errors.status?.message}
+              {...register("status")}
+            />
+          )}
         </div>
 
-        {isEditMode && (
+        {isEditMode ? (
           <p className="text-xs text-text-secondary">
             Employee ID, email and joining date cannot be modified.
+          </p>
+        ) : (
+          <p className="text-xs text-text-secondary">
+            New employees are automatically assigned Active status.
           </p>
         )}
       </fieldset>

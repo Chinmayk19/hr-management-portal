@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Plus } from "lucide-react";
 import { useDebounce } from "../hooks/useDebounce";
 import { useEmployees } from "../features/employees/hooks/useEmployees";
 import EmployeeTable from "../features/employees/components/EmployeeTable";
 import EmployeePagination from "../features/employees/components/EmployeePagination";
 import EmployeeFilters from "../features/employees/components/EmployeeFilters";
+import AddEmployeeModal from "../features/employees/components/AddEmployeeModal";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
@@ -21,6 +22,8 @@ const EmployeesPage = () => {
   const [department, setDepartment] = useState("");
   const [status, setStatus] = useState("");
   const [sorting, setSorting] = useState([]);
+
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
   const debouncedSearch = useDebounce(search.trim(), 300);
 
@@ -124,18 +127,28 @@ const EmployeesPage = () => {
           </p>
         </div>
 
-        {isUpdating && !isPending && (
-          <div
-            role="status"
-            className="flex items-center gap-2 text-sm text-text-secondary"
+        <div className="flex flex-wrap items-center gap-4">
+          {isUpdating && !isPending && (
+            <div
+              role="status"
+              className="flex items-center gap-2 text-sm text-text-secondary"
+            >
+              <LoaderCircle
+                size={16}
+                className="animate-spin text-primary"
+              />
+              Updating employees...
+            </div>
+          )}
+
+          <Button
+            type="button"
+            onClick={() => setIsAddModalOpen(true)}
           >
-            <LoaderCircle
-              size={16}
-              className="animate-spin text-primary"
-            />
-            Updating employees...
-          </div>
-        )}
+            <Plus size={18} />
+            Add Employee
+          </Button>
+        </div>
       </div>
 
       <Card className="min-w-0 overflow-hidden !p-0">
@@ -215,6 +228,11 @@ const EmployeesPage = () => {
           </>
         )}
       </Card>
+
+      <AddEmployeeModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+      />
     </div>
   );
 };
