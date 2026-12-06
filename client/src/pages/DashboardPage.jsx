@@ -1,5 +1,8 @@
 import { useDashboardStats } from "../features/dashboard/hooks/useDashboardStats";
 import DashboardStats from "../features/dashboard/components/DashboardStats";
+import DepartmentChart from "../features/dashboard/components/DepartmentChart";
+import EmployeeStatusChart from "../features/dashboard/components/EmployeeStatusChart";
+import SalaryStats from "../features/dashboard/components/SalaryStats";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
@@ -47,7 +50,21 @@ const DashboardPage = () => {
           </Button>
         </Card>
       ) : (
-        <DashboardStats overview={data.overview} />
+        <>
+          <DashboardStats overview={data.overview} />
+
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+            <DepartmentChart
+              data={data.departmentDistribution}
+            />
+
+            <EmployeeStatusChart
+              overview={data.overview}
+            />
+          </div>
+
+          <SalaryStats overview={data.overview} />
+        </>
       )}
     </div>
   );
