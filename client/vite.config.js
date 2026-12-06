@@ -11,6 +11,9 @@ export default defineConfig({
 
   test: {
     environment: "jsdom",
+    env: {
+      VITE_API_URL: "http://localhost:5000/api",
+    },
     globals: false,
     setupFiles: ["./src/test/setup.js"],
 
@@ -26,12 +29,7 @@ export default defineConfig({
 
       include: ["src/**/*.{js,jsx}"],
 
-      exclude: [
-        "src/test/**",
-        "src/**/*.test.{js,jsx}",
-        "src/**/*.spec.{js,jsx}",
-        "src/main.jsx",
-      ],
+      exclude: ["src/test/**", "src/**/*.test.{js,jsx}", "src/**/*.spec.{js,jsx}", "src/main.jsx"],
 
       reportsDirectory: "./coverage",
     },
