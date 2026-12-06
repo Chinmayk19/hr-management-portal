@@ -1,14 +1,18 @@
 import { useState, useCallback, useMemo } from "react";
 import { LoaderCircle, Plus } from "lucide-react";
+
 import { useDebounce } from "../hooks/useDebounce";
 import { useEmployees } from "../features/employees/hooks/useEmployees";
+
 import EmployeeTable from "../features/employees/components/EmployeeTable";
 import EmployeePagination from "../features/employees/components/EmployeePagination";
 import EmployeeFilters from "../features/employees/components/EmployeeFilters";
+
 import AddEmployeeModal from "../features/employees/components/AddEmployeeModal";
 import ViewEmployeeModal from "../features/employees/components/ViewEmployeeModal";
 import EditEmployeeModal from "../features/employees/components/EditEmployeeModal";
 import DeleteEmployeeModal from "../features/employees/components/DeleteEmployeeModal";
+
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
@@ -18,28 +22,40 @@ const DEFAULT_PAGINATION = {
 };
 
 const EmployeesPage = () => {
-  const [paginationState, setPaginationState] = useState(DEFAULT_PAGINATION);
+  const [paginationState, setPaginationState] =
+    useState(DEFAULT_PAGINATION);
 
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
   const [status, setStatus] = useState("");
   const [sorting, setSorting] = useState([]);
 
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [isAddModalOpen, setIsAddModalOpen] =
+    useState(false);
 
-  const [viewEmployeeId, setViewEmployeeId] = useState(null);
-  const [editEmployeeId, setEditEmployeeId] = useState(null);
+  const [viewEmployeeId, setViewEmployeeId] =
+    useState(null);
 
-  const [deleteEmployee, setDeleteEmployee] = useState(null);
+  const [editEmployeeId, setEditEmployeeId] =
+    useState(null);
+
+  const [deleteEmployee, setDeleteEmployee] =
+    useState(null);
 
   const debouncedSearch = useDebounce(search.trim(), 300);
 
-  const isSearchPending = search.trim() !== debouncedSearch;
+  const isSearchPending =
+    search.trim() !== debouncedSearch;
 
   const currentSort = sorting[0];
 
   const hasChanges = Boolean(
-    search || department || status || sorting.length || paginationState.page !== 1 || paginationState.limit !== 10,
+    search ||
+    department ||
+    status ||
+    sorting.length ||
+    paginationState.page !== 1 ||
+    paginationState.limit !== 10
   );
 
   const params = useMemo(
@@ -64,14 +80,29 @@ const EmployeesPage = () => {
         sortOrder: currentSort.desc ? "desc" : "asc",
       }),
     }),
-    [paginationState.page, paginationState.limit, debouncedSearch, department, status, currentSort],
+    [
+      paginationState.page,
+      paginationState.limit,
+      debouncedSearch,
+      department,
+      status,
+      currentSort,
+    ]
   );
 
   const scrollResetKey = JSON.stringify(params);
 
-  const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useEmployees(params, !isSearchPending);
+  const {
+    data,
+    isPending,
+    isError,
+    isFetching,
+    isPlaceholderData,
+    refetch,
+  } = useEmployees(params, !isSearchPending);
 
   const pagination = data?.pagination;
+
   const isUpdating = isFetching || isSearchPending;
 
   if (
@@ -126,7 +157,11 @@ const EmployeesPage = () => {
   const handleSortingChange = useCallback((updater) => {
     setSorting(updater);
 
-    setPaginationState((prev) => (prev.page === 1 ? prev : { ...prev, page: 1 }));
+    setPaginationState((prev) =>
+      prev.page === 1
+        ? prev
+        : { ...prev, page: 1 }
+    );
   }, []);
 
   const handleResetFilters = () => {
@@ -138,23 +173,41 @@ const EmployeesPage = () => {
   };
 
   return (
-    <div className="min-w-0 space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Employees</h1>
+    <div className="min-w-0 space-y-4 sm:space-y-6">
 
-          <p className="mt-1 text-sm text-text-secondary">Manage your organization's workforce.</p>
+      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+
+        <div className="min-w-0">
+          <h1 className="text-xl font-bold sm:text-2xl">
+            Employees
+          </h1>
+
+          <p className="mt-1 text-sm text-text-secondary">
+            Manage your organization's workforce.
+          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
+
           {isUpdating && !isPending && (
-            <div role="status" className="flex items-center gap-2 text-sm text-text-secondary">
-              <LoaderCircle size={16} className="animate-spin text-primary" />
+            <div
+              role="status"
+              className="flex items-center gap-2 text-sm text-text-secondary"
+            >
+              <LoaderCircle
+                size={16}
+                className="shrink-0 animate-spin text-primary"
+              />
+
               Updating employees...
             </div>
           )}
 
-          <Button type="button" onClick={() => setIsAddModalOpen(true)}>
+          <Button
+            type="button"
+            onClick={() => setIsAddModalOpen(true)}
+            className="min-h-11 w-full justify-center sm:w-auto"
+          >
             <Plus size={18} />
             Add Employee
           </Button>
@@ -162,6 +215,7 @@ const EmployeesPage = () => {
       </div>
 
       <Card className="min-w-0 overflow-hidden !p-0">
+
         <EmployeeFilters
           search={search}
           department={department}
@@ -174,10 +228,17 @@ const EmployeesPage = () => {
         />
 
         {isError && !data ? (
-          <div className="flex flex-col items-center gap-4 p-8">
-            <p className="text-danger">Unable to load employees.</p>
+          <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-8">
+            <p className="text-danger">
+              Unable to load employees.
+            </p>
 
-            <Button variant="outline" onClick={() => refetch()} disabled={isSearchPending} isLoading={isFetching}>
+            <Button
+              variant="outline"
+              onClick={() => refetch()}
+              disabled={isSearchPending}
+              isLoading={isFetching}
+            >
               Try Again
             </Button>
           </div>
@@ -186,15 +247,18 @@ const EmployeesPage = () => {
             {isError && data && (
               <div
                 role="alert"
-                className="flex items-center justify-between gap-3 border-b border-border bg-red-50 px-4 py-3 text-sm text-danger"
+                className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-red-50 px-3 py-3 text-sm text-danger sm:px-4"
               >
-                <p>Unable to refresh employees. Showing previously loaded data.</p>
+                <p className="min-w-0 flex-1">
+                  Unable to refresh employees.
+                  Showing previously loaded data.
+                </p>
 
                 <button
                   type="button"
                   disabled={isUpdating}
                   onClick={() => refetch()}
-                  className="cursor-pointer font-medium underline disabled:opacity-50"
+                  className="shrink-0 cursor-pointer font-medium underline disabled:opacity-50"
                 >
                   Retry
                 </button>
@@ -202,7 +266,11 @@ const EmployeesPage = () => {
             )}
 
             <div
-              className={isPlaceholderData || isSearchPending ? "opacity-60 transition-opacity" : "transition-opacity"}
+              className={
+                isPlaceholderData || isSearchPending
+                  ? "opacity-60 transition-opacity"
+                  : "transition-opacity"
+              }
               aria-busy={isUpdating}
             >
               <EmployeeTable
@@ -229,13 +297,25 @@ const EmployeesPage = () => {
         )}
       </Card>
 
-      <AddEmployeeModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} />
+      <AddEmployeeModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+      />
 
-      <ViewEmployeeModal employeeId={viewEmployeeId} onClose={() => setViewEmployeeId(null)} />
+      <ViewEmployeeModal
+        employeeId={viewEmployeeId}
+        onClose={() => setViewEmployeeId(null)}
+      />
 
-      <EditEmployeeModal employeeId={editEmployeeId} onClose={() => setEditEmployeeId(null)} />
+      <EditEmployeeModal
+        employeeId={editEmployeeId}
+        onClose={() => setEditEmployeeId(null)}
+      />
 
-      <DeleteEmployeeModal employee={deleteEmployee} onClose={() => setDeleteEmployee(null)} />
+      <DeleteEmployeeModal
+        employee={deleteEmployee}
+        onClose={() => setDeleteEmployee(null)}
+      />
     </div>
   );
 };
