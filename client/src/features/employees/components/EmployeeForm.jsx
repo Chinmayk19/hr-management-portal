@@ -70,6 +70,7 @@ const EmployeeForm = ({
           <Input
             label="Employee ID"
             placeholder="EMP10001"
+            maxLength={30}
             disabled={isEditMode}
             error={errors.employeeId?.message}
             {...register("employeeId")}
@@ -86,6 +87,7 @@ const EmployeeForm = ({
           <Input
             label="First Name"
             placeholder="Enter first name"
+            maxLength={50}
             error={errors.firstName?.message}
             {...register("firstName")}
           />
@@ -93,6 +95,7 @@ const EmployeeForm = ({
           <Input
             label="Last Name"
             placeholder="Enter last name"
+            maxLength={50}
             error={errors.lastName?.message}
             {...register("lastName")}
           />
@@ -102,6 +105,7 @@ const EmployeeForm = ({
           label="Email Address"
           type="email"
           placeholder="employee@example.com"
+          maxLength={254}
           disabled={isEditMode}
           error={errors.email?.message}
           {...register("email")}
@@ -119,6 +123,7 @@ const EmployeeForm = ({
           <Input
             label="Designation"
             placeholder="Software Engineer"
+            maxLength={100}
             error={errors.designation?.message}
             {...register("designation")}
           />
@@ -168,7 +173,7 @@ const EmployeeForm = ({
       {serverError && (
         <div
           role="alert"
-          className="rounded-lg bg-red-50 p-3 text-sm text-danger"
+          className="rounded-lg bg-red-50 p-3 text-sm text-danger wrap-anywhere"
         >
           {serverError}
         </div>

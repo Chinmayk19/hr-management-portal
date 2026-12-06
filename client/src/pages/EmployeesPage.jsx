@@ -58,6 +58,19 @@ const EmployeesPage = () => {
 
   const pagination = data?.pagination;
   const isUpdating = isFetching || isSearchPending;
+  
+  if (
+    pagination &&
+    !isUpdating &&
+    !isPlaceholderData &&
+    !isError &&
+    paginationState.page > Math.max(1, pagination.totalPages)
+  ) {
+    setPaginationState((prev) => ({
+      ...prev,
+      page: Math.max(1, pagination.totalPages),
+    }));
+  }
 
   const resetPage = () => {
     setPaginationState((prev) => ({

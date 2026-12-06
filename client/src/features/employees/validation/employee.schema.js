@@ -5,22 +5,26 @@ const editableFields = {
   firstName: z
     .string()
     .trim()
-    .min(1, "First name is required"),
+    .min(1, "First name is required")
+    .max(50, "First name cannot exceed 50 characters"),
 
   lastName: z
     .string()
     .trim()
-    .min(1, "Last name is required"),
+    .min(1, "Last name is required")
+    .max(50, "Last name cannot exceed 50 characters"),
 
   department: z
     .string()
     .trim()
-    .min(1, "Department is required"),
+    .min(1, "Department is required")
+    .max(50, "Department cannot exceed 50 characters"),
 
   designation: z
     .string()
     .trim()
-    .min(1, "Designation is required"),
+    .min(1, "Designation is required")
+    .max(100, "Designation cannot exceed 100 characters"),
 
   salary: z
     .number({ error: "Enter a valid salary" })
@@ -35,12 +39,14 @@ export const createEmployeeSchema = z.object({
   employeeId: z
     .string()
     .trim()
-    .min(1, "Employee ID is required"),
+    .min(1, "Employee ID is required")
+    .max(30, "Employee ID cannot exceed 30 characters"),
 
   email: z
     .string()
     .trim()
     .toLowerCase()
+    .max(254, "Email cannot exceed 254 characters")
     .pipe(z.email("Enter a valid email address")),
 
   joiningDate: z.iso.date({
