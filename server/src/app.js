@@ -7,8 +7,6 @@ import dashboardRoutes from "./routes/dashboard.routes.js";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import { apiLimiter } from "./middlewares/rateLimit.middleware.js";
 import { notFound } from "./middlewares/notFound.middleware.js";
-import swaggerUi from "swagger-ui-express";
-import { swaggerSpec } from "./config/swagger.js";
 import { env } from "./config/env.js";
 
 const app = express();
@@ -25,15 +23,14 @@ app.use(
     origin: env.CLIENT_URL,
     methods: ["GET", "POST", "PATCH", "DELETE"],
     allowedHeaders: ["Content-Type", "Authorization"],
-  })
+  }),
 );
 
 if (env.NODE_ENV === "development") {
-  app.use(
-    "/api-docs",
-    swaggerUi.serve,
-    swaggerUi.setup(swaggerSpec)
-  );
+  const { default: swaggerUi } = await import("swagger-ui-express");
+  const { swaggerSpec } = await import("./config/swagger.js");
+
+  app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 }
 
 // Rate limiting
