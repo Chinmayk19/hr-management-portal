@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { useDebounce } from "../hooks/useDebounce";
 import { useEmployees } from "../features/employees/hooks/useEmployees";
 import EmployeeTable from "../features/employees/components/EmployeeTable";
@@ -7,11 +8,14 @@ import EmployeeFilters from "../features/employees/components/EmployeeFilters";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
+const DEFAULT_PAGINATION = {
+  page: 1,
+  limit: 10,
+};
+
 const EmployeesPage = () => {
-  const [paginationState, setPaginationState] = useState({
-    page: 1,
-    limit: 10,
-  });
+  const [paginationState, setPaginationState] =
+    useState(DEFAULT_PAGINATION);
 
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
@@ -20,9 +24,19 @@ const EmployeesPage = () => {
 
   const debouncedSearch = useDebounce(search.trim(), 300);
 
-  const isSearchPending = search.trim() !== debouncedSearch;
+  const isSearchPending =
+    search.trim() !== debouncedSearch;
 
   const currentSort = sorting[0];
+
+  const hasChanges = Boolean(
+    search ||
+    department ||
+    status ||
+    sorting.length ||
+    paginationState.page !== 1 ||
+    paginationState.limit !== 10
+  );
 
   const params = {
     page: paginationState.page,
@@ -43,9 +57,10 @@ const EmployeesPage = () => {
     isFetching,
     isPlaceholderData,
     refetch,
-  } = useEmployees(params);
+  } = useEmployees(params, !isSearchPending);
 
   const pagination = data?.pagination;
+  const isUpdating = isFetching || isSearchPending;
 
   const resetPage = () => {
     setPaginationState((prev) => ({
@@ -92,19 +107,35 @@ const EmployeesPage = () => {
     setSearch("");
     setDepartment("");
     setStatus("");
-    resetPage();
+    setSorting([]);
+    setPaginationState(DEFAULT_PAGINATION);
   };
 
   return (
     <div className="min-w-0 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">
-          Employees
-        </h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">
+            Employees
+          </h1>
 
-        <p className="mt-1 text-sm text-text-secondary">
-          Manage your organization's workforce.
-        </p>
+          <p className="mt-1 text-sm text-text-secondary">
+            Manage your organization's workforce.
+          </p>
+        </div>
+
+        {isUpdating && !isPending && (
+          <div
+            role="status"
+            className="flex items-center gap-2 text-sm text-text-secondary"
+          >
+            <LoaderCircle
+              size={16}
+              className="animate-spin text-primary"
+            />
+            Updating employees...
+          </div>
+        )}
       </div>
 
       <Card className="min-w-0 overflow-hidden !p-0">
@@ -116,6 +147,7 @@ const EmployeesPage = () => {
           onDepartmentChange={handleDepartmentChange}
           onStatusChange={handleStatusChange}
           onReset={handleResetFilters}
+          hasChanges={hasChanges}
         />
 
         {isError && !data ? (
@@ -127,6 +159,7 @@ const EmployeesPage = () => {
             <Button
               variant="outline"
               onClick={() => refetch()}
+              disabled={isSearchPending}
               isLoading={isFetching}
             >
               Try Again
@@ -134,13 +167,34 @@ const EmployeesPage = () => {
           </div>
         ) : (
           <>
+            {isError && data && (
+              <div
+                role="alert"
+                className="flex items-center justify-between gap-3 border-b border-border bg-red-50 px-4 py-3 text-sm text-danger"
+              >
+                <p>
+                  Unable to refresh employees.
+                  Showing previously loaded data.
+                </p>
+
+                <button
+                  type="button"
+                  disabled={isUpdating}
+                  onClick={() => refetch()}
+                  className="cursor-pointer font-medium underline disabled:opacity-50"
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+
             <div
               className={
                 isPlaceholderData || isSearchPending
                   ? "opacity-60 transition-opacity"
                   : "transition-opacity"
               }
-              aria-busy={isFetching || isSearchPending}
+              aria-busy={isUpdating}
             >
               <EmployeeTable
                 employees={data?.data}
@@ -155,7 +209,7 @@ const EmployeesPage = () => {
                 pagination={pagination}
                 onPageChange={handlePageChange}
                 onPageSizeChange={handlePageSizeChange}
-                isFetching={isFetching || isSearchPending}
+                isFetching={isUpdating}
               />
             )}
           </>

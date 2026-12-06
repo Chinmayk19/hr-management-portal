@@ -12,8 +12,8 @@ const EmployeeFilters = ({
   onDepartmentChange,
   onStatusChange,
   onReset,
+  hasChanges
 }) => {
-  const hasFilters = Boolean(search || department || status);
 
   const selectClass =
     "h-10 cursor-pointer rounded-lg border border-border bg-surface px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20";
@@ -76,7 +76,7 @@ const EmployeeFilters = ({
       <button
         type="button"
         onClick={onReset}
-        disabled={!hasFilters}
+        disabled={!hasChanges}
         className="flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-border px-3 text-sm text-text-secondary hover:bg-background disabled:cursor-not-allowed disabled:opacity-40"
       >
         <RotateCcw size={16} />
