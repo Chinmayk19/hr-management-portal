@@ -9,7 +9,7 @@ const currencyFormatter = new Intl.NumberFormat("en-IN", {
 
 const SalaryStats = ({ overview }) => {
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
       <StatCard
         title="Total Salary"
         value={currencyFormatter.format(overview.totalSalary)}

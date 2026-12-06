@@ -15,25 +15,28 @@ const StatCard = ({
   variant = "primary",
 }) => {
   return (
-    <Card>
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-sm font-medium text-text-secondary">
+    <Card className="min-w-0">
+      <div className="flex min-w-0 items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-text-secondary sm:text-sm">
             {title}
           </p>
 
-          <p className="mt-2 text-3xl font-bold tabular-nums">
+          <p
+            title={String(value)}
+            className="mt-2 wrap-anywhere text-2xl font-bold tabular-nums 2xl:text-3xl"
+          >
             {value}
           </p>
         </div>
 
         <div
           className={cn(
-            "flex size-12 shrink-0 items-center justify-center rounded-xl",
+            "flex size-10 shrink-0 items-center justify-center rounded-xl sm:size-12",
             variants[variant]
           )}
         >
-          <Icon size={24} />
+          <Icon className="size-5 sm:size-6" />
         </div>
       </div>
     </Card>

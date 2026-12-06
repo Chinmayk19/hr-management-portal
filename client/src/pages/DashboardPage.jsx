@@ -11,9 +11,9 @@ const DashboardPage = () => {
     useDashboardStats();
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-4 sm:space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">
+        <h1 className="text-xl font-bold sm:text-2xl">
           Dashboard Overview
         </h1>
 
@@ -26,17 +26,17 @@ const DashboardPage = () => {
         <div
           role="status"
           aria-label="Loading dashboard statistics"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4"
         >
           {Array.from({ length: 4 }, (_, index) => (
-            <Card key={index} className="animate-pulse">
-              <div className="h-4 w-28 rounded bg-slate-200" />
-              <div className="mt-4 h-8 w-20 rounded bg-slate-200" />
+            <Card key={index} className="min-w-0 animate-pulse">
+              <div className="h-4 w-28 max-w-full rounded bg-slate-200" />
+              <div className="mt-4 h-8 w-20 max-w-full rounded bg-slate-200" />
             </Card>
           ))}
         </div>
       ) : isError && !data ? (
-        <Card className="flex flex-col items-center gap-4">
+        <Card className="flex flex-col items-center gap-4 text-center">
           <p className="text-danger">
             Unable to load dashboard statistics.
           </p>
@@ -53,7 +53,7 @@ const DashboardPage = () => {
         <>
           <DashboardStats overview={data.overview} />
 
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="grid min-w-0 grid-cols-1 gap-3 sm:gap-4 xl:grid-cols-2">
             <DepartmentChart
               data={data.departmentDistribution}
             />
