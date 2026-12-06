@@ -53,6 +53,8 @@ const EmployeesPage = () => {
       sortOrder: currentSort.desc ? "desc" : "asc",
     }),
   };
+  
+  const scrollResetKey = JSON.stringify(params);
 
   const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useEmployees(params, !isSearchPending);
 
@@ -197,6 +199,7 @@ const EmployeesPage = () => {
                 onView={setViewEmployeeId}
                 onEdit={setEditEmployeeId}
                 onDelete={setDeleteEmployee}
+                scrollResetKey={scrollResetKey}
               />
             </div>
 
