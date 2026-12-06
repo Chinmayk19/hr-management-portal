@@ -1,6 +1,11 @@
 import { useMemo } from "react";
+
 import DataTable from "../../../components/ui/DataTable";
+import { useMediaQuery } from "../../../hooks/useMediaQuery";
+
 import { getEmployeeColumns } from "./EmployeeColumns";
+import EmployeeCardList from "./EmployeeCardList";
+import EmployeeSortControl from "./EmployeeSortControl";
 
 const EMPTY_EMPLOYEES = [];
 
@@ -16,27 +21,57 @@ const EmployeeTable = ({
   onDelete,
   scrollResetKey,
 }) => {
+  const isDesktop = useMediaQuery("(min-width: 1024px)");
+
+  const isWideDesktop = useMediaQuery("(min-width: 1280px)");
+
+  const compact = !isWideDesktop;
+
+  const employeeData = employees ?? EMPTY_EMPLOYEES;
+
   const columns = useMemo(
     () =>
       getEmployeeColumns({
         onView,
         onEdit,
         onDelete,
+        compact,
       }),
-    [onView, onEdit, onDelete]
+    [onView, onEdit, onDelete, compact]
   );
 
   return (
-    <DataTable
-      data={employees ?? EMPTY_EMPLOYEES}
-      columns={columns}
-      isLoading={isLoading}
-      getRowId={getRowId}
-      emptyMessage="No employees found."
-      sorting={sorting}
-      onSortingChange={onSortingChange}
-      scrollResetKey={scrollResetKey}
-    />
+    <>
+      {!isWideDesktop && (
+        <EmployeeSortControl
+          sorting={sorting}
+          onSortingChange={onSortingChange}
+        />
+      )}
+
+      {isDesktop ? (
+        <DataTable
+          key={compact ? "compact" : "full"}
+          data={employeeData}
+          columns={columns}
+          isLoading={isLoading}
+          getRowId={getRowId}
+          emptyMessage="No employees found."
+          sorting={sorting}
+          onSortingChange={onSortingChange}
+          scrollResetKey={scrollResetKey}
+        />
+      ) : (
+        <EmployeeCardList
+          employees={employeeData}
+          isLoading={isLoading}
+          onView={onView}
+          onEdit={onEdit}
+          onDelete={onDelete}
+          scrollResetKey={scrollResetKey}
+        />
+      )}
+    </>
   );
 };
 

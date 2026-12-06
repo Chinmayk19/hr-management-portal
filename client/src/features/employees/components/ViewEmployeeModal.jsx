@@ -18,13 +18,13 @@ const dateFormatter = new Intl.DateTimeFormat("en-IN", {
 
 const DetailField = ({ label, value }) => (
   <div className="min-w-0 space-y-1">
-    <p className="text-xs font-medium text-text-secondary">
+    <dt className="text-xs font-medium text-text-secondary">
       {label}
-    </p>
+    </dt>
 
-    <div className="text-sm font-medium wrap-anywhere">
+    <dd className="wrap-anywhere text-sm font-medium">
       {value}
-    </div>
+    </dd>
   </div>
 );
 
@@ -46,12 +46,16 @@ const ViewEmployeeModal = ({ employeeId, onClose }) => {
       size="lg"
     >
       {isPending ? (
-        <div className="space-y-4 animate-pulse">
+        <div
+          role="status"
+          aria-label="Loading employee details"
+          className="animate-pulse space-y-4"
+        >
           <div className="h-16 rounded-lg bg-slate-100" />
           <div className="h-40 rounded-lg bg-slate-100" />
         </div>
       ) : isError ? (
-        <div className="flex flex-col items-center gap-4 py-8">
+        <div className="flex flex-col items-center gap-4 py-8 text-center">
           <p className="text-sm text-danger">
             Unable to load employee details.
           </p>
@@ -65,24 +69,24 @@ const ViewEmployeeModal = ({ employeeId, onClose }) => {
           </Button>
         </div>
       ) : employee ? (
-        <div className="w-full min-w-0 space-y-6">
-          <div className="flex min-w-0 items-start gap-4 rounded-lg bg-background p-4">
-            <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-lg font-semibold text-primary">
+        <div className="w-full min-w-0 space-y-4 sm:space-y-6">
+          <div className="flex min-w-0 items-start gap-3 rounded-lg bg-background p-3 sm:gap-4 sm:p-4">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 text-base font-semibold text-primary sm:size-14 sm:text-lg">
               {`${employee.firstName[0]}${employee.lastName[0]}`.toUpperCase()}
             </div>
 
             <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-semibold wrap-anywhere">
+              <h3 className="wrap-anywhere text-base font-semibold sm:text-lg">
                 {employee.firstName} {employee.lastName}
               </h3>
 
-              <p className="mt-1 text-sm text-text-secondary wrap-anywhere">
+              <p className="mt-1 wrap-anywhere text-sm text-text-secondary">
                 {employee.designation}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <dl className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             <DetailField
               label="Employee ID"
               value={employee.employeeId}
@@ -91,7 +95,9 @@ const ViewEmployeeModal = ({ employeeId, onClose }) => {
             <DetailField
               label="Status"
               value={
-                <EmployeeStatusBadge status={employee.status} />
+                <EmployeeStatusBadge
+                  status={employee.status}
+                />
               }
             />
 
@@ -107,7 +113,9 @@ const ViewEmployeeModal = ({ employeeId, onClose }) => {
 
             <DetailField
               label="Salary"
-              value={currencyFormatter.format(employee.salary)}
+              value={currencyFormatter.format(
+                employee.salary
+              )}
             />
 
             <DetailField
@@ -116,10 +124,15 @@ const ViewEmployeeModal = ({ employeeId, onClose }) => {
                 new Date(employee.joiningDate)
               )}
             />
-          </div>
+          </dl>
 
           <div className="flex justify-end border-t border-border pt-4">
-            <Button variant="outline" onClick={onClose}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onClose}
+              className="min-h-11 w-full justify-center sm:min-h-10 sm:w-auto"
+            >
               Close
             </Button>
           </div>

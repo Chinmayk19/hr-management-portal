@@ -5,6 +5,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
+
 import Card from "../../../components/ui/Card";
 
 const EmployeeStatusChart = ({ overview }) => {
@@ -28,7 +29,7 @@ const EmployeeStatusChart = ({ overview }) => {
 
   return (
     <Card className="min-w-0">
-      <h3 className="text-lg font-semibold">
+      <h3 className="text-base font-semibold sm:text-lg">
         Employee Status
       </h3>
 
@@ -36,14 +37,18 @@ const EmployeeStatusChart = ({ overview }) => {
         Workforce status breakdown
       </p>
 
-      <div className="relative mt-4 h-60 w-full">
+      <div className="relative mt-4 h-56 w-full min-w-0 sm:h-64">
         {overview.totalEmployees === 0 ? (
-          <div className="flex h-full items-center justify-center text-sm text-text-secondary">
+          <div className="flex h-full items-center justify-center text-center text-sm text-text-secondary">
             No employee data available.
           </div>
         ) : (
           <>
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+              minWidth={0}
+            >
               <PieChart>
                 <Pie
                   data={data}
@@ -71,7 +76,7 @@ const EmployeeStatusChart = ({ overview }) => {
             </ResponsiveContainer>
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <p className="text-2xl font-bold">
+              <p className="text-xl font-bold tabular-nums sm:text-2xl">
                 {overview.totalEmployees.toLocaleString("en-IN")}
               </p>
 
@@ -83,18 +88,22 @@ const EmployeeStatusChart = ({ overview }) => {
         )}
       </div>
 
-      <div className="flex flex-wrap justify-center gap-4">
+      <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-2">
         {data.map((item) => (
           <div
             key={item.name}
             className="flex items-center gap-2 text-xs"
           >
             <span
-              className="size-3 rounded-full"
+              className="size-2.5 shrink-0 rounded-full sm:size-3"
               style={{ backgroundColor: item.color }}
             />
 
             <span>{item.name}</span>
+
+            <span className="font-semibold tabular-nums">
+              {item.value.toLocaleString("en-IN")}
+            </span>
           </div>
         ))}
       </div>

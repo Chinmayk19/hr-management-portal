@@ -77,10 +77,10 @@ const DataTable = ({
       key={row.id}
       data-index={virtualIndex}
       ref={shouldVirtualize ? rowVirtualizer.measureElement : undefined}
-      className="border-b border-border transition-colors hover:bg-background"
+      className="transition-colors hover:bg-background"
     >
       {row.getVisibleCells().map((cell) => (
-        <td key={cell.id} className="overflow-hidden px-3 py-3">
+        <td key={cell.id} className="overflow-hidden border-b border-border px-3 py-3">
           {flexRender(cell.column.columnDef.cell, cell.getContext())}
         </td>
       ))}
