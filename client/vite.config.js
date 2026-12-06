@@ -1,12 +1,39 @@
-import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
 import tailwindcss from "@tailwindcss/vite";
 
-// https://vite.dev/config/
 export default defineConfig({
   devtools: {
-    // Remove this `apply` property to enable devtools for build as well
-    apply: 'serve',
+    apply: "serve",
   },
+
   plugins: [react(), tailwindcss()],
-})
+
+  test: {
+    environment: "jsdom",
+    globals: false,
+    setupFiles: ["./src/test/setup.js"],
+
+    include: ["src/**/*.{test,spec}.{js,jsx}"],
+
+    clearMocks: true,
+    restoreMocks: true,
+
+    coverage: {
+      provider: "v8",
+
+      reporter: ["text", "html", "json-summary"],
+
+      include: ["src/**/*.{js,jsx}"],
+
+      exclude: [
+        "src/test/**",
+        "src/**/*.test.{js,jsx}",
+        "src/**/*.spec.{js,jsx}",
+        "src/main.jsx",
+      ],
+
+      reportsDirectory: "./coverage",
+    },
+  },
+});
