@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { LoaderCircle, Plus } from "lucide-react";
 import { useDebounce } from "../hooks/useDebounce";
 import { useEmployees } from "../features/employees/hooks/useEmployees";
@@ -42,25 +42,38 @@ const EmployeesPage = () => {
     search || department || status || sorting.length || paginationState.page !== 1 || paginationState.limit !== 10,
   );
 
-  const params = {
-    page: paginationState.page,
-    limit: paginationState.limit,
-    ...(debouncedSearch && { search: debouncedSearch }),
-    ...(department && { department }),
-    ...(status && { status }),
-    ...(currentSort && {
-      sortBy: currentSort.id,
-      sortOrder: currentSort.desc ? "desc" : "asc",
+  const params = useMemo(
+    () => ({
+      page: paginationState.page,
+      limit: paginationState.limit,
+
+      ...(debouncedSearch && {
+        search: debouncedSearch,
+      }),
+
+      ...(department && {
+        department,
+      }),
+
+      ...(status && {
+        status,
+      }),
+
+      ...(currentSort && {
+        sortBy: currentSort.id,
+        sortOrder: currentSort.desc ? "desc" : "asc",
+      }),
     }),
-  };
-  
+    [paginationState.page, paginationState.limit, debouncedSearch, department, status, currentSort],
+  );
+
   const scrollResetKey = JSON.stringify(params);
 
   const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useEmployees(params, !isSearchPending);
 
   const pagination = data?.pagination;
   const isUpdating = isFetching || isSearchPending;
-  
+
   if (
     pagination &&
     !isUpdating &&
@@ -110,10 +123,11 @@ const EmployeesPage = () => {
     resetPage();
   };
 
-  const handleSortingChange = (updater) => {
+  const handleSortingChange = useCallback((updater) => {
     setSorting(updater);
-    resetPage();
-  };
+
+    setPaginationState((prev) => (prev.page === 1 ? prev : { ...prev, page: 1 }));
+  }, []);
 
   const handleResetFilters = () => {
     setSearch("");
