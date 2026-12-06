@@ -21,20 +21,27 @@ const invalidateEmployeeQueries = (queryClient) => {
   ]);
 };
 
+const syncEmployeeCache = async (queryClient, employee) => {
+  const queryKey = ["employees", "detail", employee._id];
+
+  await queryClient.cancelQueries({
+    queryKey,
+    exact: true,
+  });
+
+  queryClient.setQueryData(queryKey, employee);
+
+  await invalidateEmployeeQueries(queryClient);
+};
+
 export const useCreateEmployee = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: createEmployee,
 
-    onSuccess: async (employee) => {
-      queryClient.setQueryData(
-        ["employees", "detail", employee._id],
-        employee
-      );
-
-      await invalidateEmployeeQueries(queryClient);
-    },
+    onSuccess: (employee) =>
+      syncEmployeeCache(queryClient, employee),
   });
 };
 
@@ -44,14 +51,8 @@ export const useUpdateEmployee = () => {
   return useMutation({
     mutationFn: updateEmployee,
 
-    onSuccess: async (employee) => {
-      queryClient.setQueryData(
-        ["employees", "detail", employee._id],
-        employee
-      );
-
-      await invalidateEmployeeQueries(queryClient);
-    },
+    onSuccess: (employee) =>
+      syncEmployeeCache(queryClient, employee),
   });
 };
 
@@ -62,13 +63,15 @@ export const useDeleteEmployee = () => {
     mutationFn: deleteEmployee,
 
     onSuccess: async (_, id) => {
+      const queryKey = ["employees", "detail", id];
+
       await queryClient.cancelQueries({
-        queryKey: ["employees", "detail", id],
+        queryKey,
         exact: true,
       });
 
       queryClient.removeQueries({
-        queryKey: ["employees", "detail", id],
+        queryKey,
         exact: true,
       });
 
@@ -83,13 +86,7 @@ export const useRestoreEmployee = () => {
   return useMutation({
     mutationFn: restoreEmployee,
 
-    onSuccess: async (employee) => {
-      queryClient.setQueryData(
-        ["employees", "detail", employee._id],
-        employee
-      );
-
-      await invalidateEmployeeQueries(queryClient);
-    },
+    onSuccess: (employee) =>
+      syncEmployeeCache(queryClient, employee),
   });
 };

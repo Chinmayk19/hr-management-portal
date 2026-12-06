@@ -4,10 +4,7 @@ import { toast } from "sonner";
 import Modal from "../../../components/ui/Modal";
 import Button from "../../../components/ui/Button";
 
-import {
-  useDeleteEmployee,
-  useRestoreEmployee,
-} from "../hooks/useEmployeeMutations";
+import { useDeleteEmployee, useRestoreEmployee } from "../hooks/useEmployeeMutations";
 
 const DeleteEmployeeModal = ({ employee, onClose }) => {
   const deleteMutation = useDeleteEmployee();
@@ -32,18 +29,14 @@ const DeleteEmployeeModal = ({ employee, onClose }) => {
           duration: 10000,
           action: {
             label: "Undo",
-            onClick: () => {
-              restoreMutation.mutate(id, {
-                onSuccess: () => {
-                  toast.success("Employee restored successfully");
-                },
-                onError: (error) => {
-                  toast.error(
-                    error?.response?.data?.message ||
-                      "Unable to restore employee"
-                  );
-                },
-              });
+            onClick: async () => {
+              try {
+                await restoreMutation.mutateAsync(id);
+
+                toast.success("Employee restored successfully");
+              } catch (error) {
+                toast.error(error?.response?.data?.message || "Unable to restore employee");
+              }
             },
           },
         });
@@ -55,8 +48,7 @@ const DeleteEmployeeModal = ({ employee, onClose }) => {
   };
 
   const serverError = deleteMutation.isError
-    ? deleteMutation.error?.response?.data?.message ||
-      "Unable to delete employee. Please try again."
+    ? deleteMutation.error?.response?.data?.message || "Unable to delete employee. Please try again."
     : undefined;
 
   return (
@@ -84,33 +76,21 @@ const DeleteEmployeeModal = ({ employee, onClose }) => {
               </p>
 
               <p className="text-sm text-text-secondary">
-                This employee will be removed from the
-                employee list and dashboard statistics.
+                This employee will be removed from the employee list and dashboard statistics.
               </p>
 
-              <p className="text-xs text-text-secondary">
-                You can undo this action immediately after
-                deletion.
-              </p>
+              <p className="text-xs text-text-secondary">You can undo this action immediately after deletion.</p>
             </div>
           </div>
 
           {serverError && (
-            <div
-              role="alert"
-              className="rounded-lg bg-red-50 p-3 text-sm text-danger wrap-anywhere"
-            >
+            <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-danger wrap-anywhere">
               {serverError}
             </div>
           )}
 
           <div className="flex justify-end gap-3 border-t border-border pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleClose}
-              disabled={deleteMutation.isPending}
-            >
+            <Button type="button" variant="outline" onClick={handleClose} disabled={deleteMutation.isPending}>
               Cancel
             </Button>
 
@@ -120,9 +100,7 @@ const DeleteEmployeeModal = ({ employee, onClose }) => {
               disabled={deleteMutation.isPending}
               className="inline-flex h-10 cursor-pointer items-center justify-center rounded-lg bg-danger px-4 text-sm font-medium text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {deleteMutation.isPending
-                ? "Deleting..."
-                : "Delete Employee"}
+              {deleteMutation.isPending ? "Deleting..." : "Delete Employee"}
             </button>
           </div>
         </div>
