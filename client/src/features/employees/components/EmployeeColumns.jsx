@@ -15,8 +15,9 @@ const dateFormatter = new Intl.DateTimeFormat("en-IN", {
 
 export const employeeColumns = [
   {
-    id: "employee",
+    accessorKey: "firstName",
     header: "Employee",
+    enableSorting: true,
     cell: ({ row }) => {
       const { firstName, lastName, employeeId } = row.original;
 
@@ -45,30 +46,36 @@ export const employeeColumns = [
   {
     accessorKey: "email",
     header: "Email",
+    enableSorting: false,
   },
   {
     accessorKey: "department",
     header: "Department",
+    enableSorting: true,
   },
   {
     accessorKey: "designation",
     header: "Designation",
+    enableSorting: false,
   },
   {
     accessorKey: "salary",
     header: "Salary",
+    enableSorting: true,
     cell: ({ getValue }) =>
       currencyFormatter.format(getValue()),
   },
   {
     accessorKey: "joiningDate",
     header: "Joining Date",
+    enableSorting: true,
     cell: ({ getValue }) =>
       dateFormatter.format(new Date(getValue())),
   },
   {
     accessorKey: "status",
     header: "Status",
+    enableSorting: false,
     cell: ({ getValue }) => (
       <EmployeeStatusBadge status={getValue()} />
     ),

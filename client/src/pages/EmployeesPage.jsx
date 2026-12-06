@@ -16,10 +16,13 @@ const EmployeesPage = () => {
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
   const [status, setStatus] = useState("");
+  const [sorting, setSorting] = useState([]);
 
   const debouncedSearch = useDebounce(search.trim(), 300);
 
   const isSearchPending = search.trim() !== debouncedSearch;
+
+  const currentSort = sorting[0];
 
   const params = {
     page: paginationState.page,
@@ -27,6 +30,10 @@ const EmployeesPage = () => {
     ...(debouncedSearch && { search: debouncedSearch }),
     ...(department && { department }),
     ...(status && { status }),
+    ...(currentSort && {
+      sortBy: currentSort.id,
+      sortOrder: currentSort.desc ? "desc" : "asc",
+    }),
   };
 
   const {
@@ -73,6 +80,11 @@ const EmployeesPage = () => {
 
   const handleStatusChange = (value) => {
     setStatus(value);
+    resetPage();
+  };
+
+  const handleSortingChange = (updater) => {
+    setSorting(updater);
     resetPage();
   };
 
@@ -133,6 +145,8 @@ const EmployeesPage = () => {
               <EmployeeTable
                 employees={data?.data}
                 isLoading={isPending}
+                sorting={sorting}
+                onSortingChange={handleSortingChange}
               />
             </div>
 
