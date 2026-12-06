@@ -3,6 +3,7 @@ import {
   getCoreRowModel,
   useReactTable,
 } from "@tanstack/react-table";
+
 import {
   ArrowUp,
   ArrowDown,
@@ -39,8 +40,19 @@ const DataTable = ({
   });
 
   return (
-    <div className="w-full overflow-x-auto">
-      <table className="w-full border-collapse text-left text-sm">
+    <div className="w-full min-w-0 overflow-hidden">
+      <table className="w-full table-fixed border-collapse text-left text-sm">
+        <colgroup>
+          {table.getVisibleLeafColumns().map((column) => (
+            <col
+              key={column.id}
+              style={{
+                width: column.columnDef.meta?.width,
+              }}
+            />
+          ))}
+        </colgroup>
+
         <thead className="border-b border-border bg-background">
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id}>
@@ -60,38 +72,45 @@ const DataTable = ({
                           ? "descending"
                           : undefined
                     }
-                    className="whitespace-nowrap px-4 py-3 font-medium text-text-secondary"
+                    className="overflow-hidden px-3 py-3 font-medium text-text-secondary"
                   >
                     {header.isPlaceholder ? null : canSort ? (
                       <button
                         type="button"
                         onClick={header.column.getToggleSortingHandler()}
-                        className="flex cursor-pointer items-center gap-2 hover:text-primary"
+                        className="flex w-full min-w-0 cursor-pointer items-center gap-1.5 hover:text-primary"
                       >
-                        {flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
+                        <span className="truncate">
+                          {flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                        </span>
 
                         {sortDirection === "asc" ? (
                           <ArrowUp
                             size={14}
-                            className="text-primary"
+                            className="shrink-0 text-primary"
                           />
                         ) : sortDirection === "desc" ? (
                           <ArrowDown
                             size={14}
-                            className="text-primary"
+                            className="shrink-0 text-primary"
                           />
                         ) : (
-                          <ArrowUpDown size={14} />
+                          <ArrowUpDown
+                            size={14}
+                            className="shrink-0"
+                          />
                         )}
                       </button>
                     ) : (
-                      flexRender(
-                        header.column.columnDef.header,
-                        header.getContext()
-                      )
+                      <div className="truncate">
+                        {flexRender(
+                          header.column.columnDef.header,
+                          header.getContext()
+                        )}
+                      </div>
                     )}
                   </th>
                 );
@@ -107,9 +126,9 @@ const DataTable = ({
                 {columns.map((_, columnIndex) => (
                   <td
                     key={columnIndex}
-                    className="px-4 py-4"
+                    className="overflow-hidden px-3 py-4"
                   >
-                    <div className="h-4 w-24 rounded bg-slate-200" />
+                    <div className="h-4 w-full max-w-24 rounded bg-slate-200" />
                   </td>
                 ))}
               </tr>
@@ -132,7 +151,7 @@ const DataTable = ({
                 {row.getVisibleCells().map((cell) => (
                   <td
                     key={cell.id}
-                    className="whitespace-nowrap px-4 py-3"
+                    className="overflow-hidden px-3 py-3"
                   >
                     {flexRender(
                       cell.column.columnDef.cell,

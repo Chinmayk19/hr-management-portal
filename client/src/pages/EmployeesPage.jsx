@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { LoaderCircle } from "lucide-react";
+import { LoaderCircle, Plus } from "lucide-react";
 import { useDebounce } from "../hooks/useDebounce";
 import { useEmployees } from "../features/employees/hooks/useEmployees";
 import EmployeeTable from "../features/employees/components/EmployeeTable";
 import EmployeePagination from "../features/employees/components/EmployeePagination";
 import EmployeeFilters from "../features/employees/components/EmployeeFilters";
+import AddEmployeeModal from "../features/employees/components/AddEmployeeModal";
+import ViewEmployeeModal from "../features/employees/components/ViewEmployeeModal";
+import EditEmployeeModal from "../features/employees/components/EditEmployeeModal";
+import DeleteEmployeeModal from "../features/employees/components/DeleteEmployeeModal";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
@@ -14,28 +18,28 @@ const DEFAULT_PAGINATION = {
 };
 
 const EmployeesPage = () => {
-  const [paginationState, setPaginationState] =
-    useState(DEFAULT_PAGINATION);
+  const [paginationState, setPaginationState] = useState(DEFAULT_PAGINATION);
 
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("");
   const [status, setStatus] = useState("");
   const [sorting, setSorting] = useState([]);
 
+  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+
+  const [viewEmployeeId, setViewEmployeeId] = useState(null);
+  const [editEmployeeId, setEditEmployeeId] = useState(null);
+
+  const [deleteEmployee, setDeleteEmployee] = useState(null);
+
   const debouncedSearch = useDebounce(search.trim(), 300);
 
-  const isSearchPending =
-    search.trim() !== debouncedSearch;
+  const isSearchPending = search.trim() !== debouncedSearch;
 
   const currentSort = sorting[0];
 
   const hasChanges = Boolean(
-    search ||
-    department ||
-    status ||
-    sorting.length ||
-    paginationState.page !== 1 ||
-    paginationState.limit !== 10
+    search || department || status || sorting.length || paginationState.page !== 1 || paginationState.limit !== 10,
   );
 
   const params = {
@@ -50,17 +54,23 @@ const EmployeesPage = () => {
     }),
   };
 
-  const {
-    data,
-    isPending,
-    isError,
-    isFetching,
-    isPlaceholderData,
-    refetch,
-  } = useEmployees(params, !isSearchPending);
+  const { data, isPending, isError, isFetching, isPlaceholderData, refetch } = useEmployees(params, !isSearchPending);
 
   const pagination = data?.pagination;
   const isUpdating = isFetching || isSearchPending;
+  
+  if (
+    pagination &&
+    !isUpdating &&
+    !isPlaceholderData &&
+    !isError &&
+    paginationState.page > Math.max(1, pagination.totalPages)
+  ) {
+    setPaginationState((prev) => ({
+      ...prev,
+      page: Math.max(1, pagination.totalPages),
+    }));
+  }
 
   const resetPage = () => {
     setPaginationState((prev) => ({
@@ -115,27 +125,24 @@ const EmployeesPage = () => {
     <div className="min-w-0 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">
-            Employees
-          </h1>
+          <h1 className="text-2xl font-bold">Employees</h1>
 
-          <p className="mt-1 text-sm text-text-secondary">
-            Manage your organization's workforce.
-          </p>
+          <p className="mt-1 text-sm text-text-secondary">Manage your organization's workforce.</p>
         </div>
 
-        {isUpdating && !isPending && (
-          <div
-            role="status"
-            className="flex items-center gap-2 text-sm text-text-secondary"
-          >
-            <LoaderCircle
-              size={16}
-              className="animate-spin text-primary"
-            />
-            Updating employees...
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-4">
+          {isUpdating && !isPending && (
+            <div role="status" className="flex items-center gap-2 text-sm text-text-secondary">
+              <LoaderCircle size={16} className="animate-spin text-primary" />
+              Updating employees...
+            </div>
+          )}
+
+          <Button type="button" onClick={() => setIsAddModalOpen(true)}>
+            <Plus size={18} />
+            Add Employee
+          </Button>
+        </div>
       </div>
 
       <Card className="min-w-0 overflow-hidden !p-0">
@@ -152,16 +159,9 @@ const EmployeesPage = () => {
 
         {isError && !data ? (
           <div className="flex flex-col items-center gap-4 p-8">
-            <p className="text-danger">
-              Unable to load employees.
-            </p>
+            <p className="text-danger">Unable to load employees.</p>
 
-            <Button
-              variant="outline"
-              onClick={() => refetch()}
-              disabled={isSearchPending}
-              isLoading={isFetching}
-            >
+            <Button variant="outline" onClick={() => refetch()} disabled={isSearchPending} isLoading={isFetching}>
               Try Again
             </Button>
           </div>
@@ -172,10 +172,7 @@ const EmployeesPage = () => {
                 role="alert"
                 className="flex items-center justify-between gap-3 border-b border-border bg-red-50 px-4 py-3 text-sm text-danger"
               >
-                <p>
-                  Unable to refresh employees.
-                  Showing previously loaded data.
-                </p>
+                <p>Unable to refresh employees. Showing previously loaded data.</p>
 
                 <button
                   type="button"
@@ -189,11 +186,7 @@ const EmployeesPage = () => {
             )}
 
             <div
-              className={
-                isPlaceholderData || isSearchPending
-                  ? "opacity-60 transition-opacity"
-                  : "transition-opacity"
-              }
+              className={isPlaceholderData || isSearchPending ? "opacity-60 transition-opacity" : "transition-opacity"}
               aria-busy={isUpdating}
             >
               <EmployeeTable
@@ -201,6 +194,9 @@ const EmployeesPage = () => {
                 isLoading={isPending}
                 sorting={sorting}
                 onSortingChange={handleSortingChange}
+                onView={setViewEmployeeId}
+                onEdit={setEditEmployeeId}
+                onDelete={setDeleteEmployee}
               />
             </div>
 
@@ -215,6 +211,14 @@ const EmployeesPage = () => {
           </>
         )}
       </Card>
+
+      <AddEmployeeModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} />
+
+      <ViewEmployeeModal employeeId={viewEmployeeId} onClose={() => setViewEmployeeId(null)} />
+
+      <EditEmployeeModal employeeId={editEmployeeId} onClose={() => setEditEmployeeId(null)} />
+
+      <DeleteEmployeeModal employee={deleteEmployee} onClose={() => setDeleteEmployee(null)} />
     </div>
   );
 };
