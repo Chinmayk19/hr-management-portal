@@ -20,6 +20,14 @@ if (env.NODE_ENV === "production") {
 // Security middleware
 app.use(helmet());
 
+app.use(
+  cors({
+    origin: env.CLIENT_URL,
+    methods: ["GET", "POST", "PATCH", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  })
+);
+
 if (env.NODE_ENV === "development") {
   app.use(
     "/api-docs",
@@ -66,9 +74,6 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/employees", employeeRoutes);
 app.use("/api/dashboard", dashboardRoutes);
-
-// API documentation
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Unknown routes
 app.use(notFound);
