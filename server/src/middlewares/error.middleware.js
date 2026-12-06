@@ -1,11 +1,11 @@
 import mongoose from "mongoose";
+import { env } from "../config/env.js";
 
 export const errorHandler = (err, req, res, next) => {
   if (res.headersSent) {
     return next(err);
   }
 
-  // Invalid JSON
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({
       success: false,
@@ -13,7 +13,6 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
-  // Request body too large
   if (err.type === "entity.too.large") {
     return res.status(413).json({
       success: false,
@@ -21,15 +20,13 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
-  // Mongoose validation error
   if (err instanceof mongoose.Error.ValidationError) {
     return res.status(400).json({
       success: false,
-      message: err.message,
+      message: env.NODE_ENV === "production" ? "Invalid request data" : err.message,
     });
   }
 
-  // Invalid ObjectId
   if (err instanceof mongoose.Error.CastError) {
     return res.status(400).json({
       success: false,
@@ -37,7 +34,6 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
-  // Duplicate key error
   if (err.code === 11000) {
     return res.status(409).json({
       success: false,
@@ -45,7 +41,14 @@ export const errorHandler = (err, req, res, next) => {
     });
   }
 
-  console.error("Unexpected error:", err);
+  if (env.NODE_ENV === "production") {
+    console.error("Unexpected error:", {
+      name: err.name,
+      code: err.code,
+    });
+  } else {
+    console.error("Unexpected error:", err);
+  }
 
   return res.status(500).json({
     success: false,
