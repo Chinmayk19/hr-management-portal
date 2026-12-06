@@ -5,15 +5,9 @@ import Input from "../../../components/ui/Input";
 import Select from "../../../components/ui/Select";
 import Button from "../../../components/ui/Button";
 
-import {
-  DEPARTMENTS,
-  EMPLOYEE_STATUSES,
-} from "../constants/employee.constants";
+import { DEPARTMENTS, EMPLOYEE_STATUSES } from "../constants/employee.constants";
 
-import {
-  createEmployeeSchema,
-  updateEmployeeSchema,
-} from "../validation/employee.schema";
+import { createEmployeeSchema, updateEmployeeSchema } from "../validation/employee.schema";
 
 import { getEmployeeDefaultValues } from "../utils/employeeForm.utils";
 
@@ -22,21 +16,10 @@ const statusOptions = EMPLOYEE_STATUSES.map((status) => ({
   value: status,
 }));
 
-const EmployeeForm = ({
-  employee,
-  onSubmit,
-  onCancel,
-  isSubmitting = false,
-  serverError,
-}) => {
+const EmployeeForm = ({ employee, onSubmit, onCancel, isSubmitting = false, serverError }) => {
   const isEditMode = Boolean(employee);
 
-  const departments = [
-    ...new Set([
-      ...DEPARTMENTS,
-      ...(employee?.department ? [employee.department] : []),
-    ]),
-  ];
+  const departments = [...new Set([...DEPARTMENTS, ...(employee?.department ? [employee.department] : [])])];
 
   const departmentOptions = departments.map((department) => ({
     label: department,
@@ -46,26 +29,29 @@ const EmployeeForm = ({
   const {
     register,
     handleSubmit,
-    formState: { errors, isDirty },
+    formState: { errors, isDirty, dirtyFields },
   } = useForm({
-    resolver: zodResolver(
-      isEditMode
-        ? updateEmployeeSchema
-        : createEmployeeSchema
-    ),
+    resolver: zodResolver(isEditMode ? updateEmployeeSchema : createEmployeeSchema),
     defaultValues: getEmployeeDefaultValues(employee),
   });
 
+  const handleFormSubmit = (data) => {
+    if (!isEditMode) {
+      return onSubmit(data);
+    }
+
+    const updatedFields = Object.fromEntries(Object.entries(data).filter(([key]) => dirtyFields[key]));
+
+    if (Object.keys(updatedFields).length === 0) {
+      return;
+    }
+
+    return onSubmit(updatedFields);
+  };
+
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      noValidate
-      className="space-y-5"
-    >
-      <fieldset
-        disabled={isSubmitting}
-        className="min-w-0 space-y-4"
-      >
+    <form onSubmit={handleSubmit(handleFormSubmit)} noValidate className="space-y-5">
+      <fieldset disabled={isSubmitting} className="min-w-0 space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
             label="Employee ID"
@@ -160,42 +146,24 @@ const EmployeeForm = ({
         </div>
 
         {isEditMode ? (
-          <p className="text-xs text-text-secondary">
-            Employee ID, email and joining date cannot be modified.
-          </p>
+          <p className="text-xs text-text-secondary">Employee ID, email and joining date cannot be modified.</p>
         ) : (
-          <p className="text-xs text-text-secondary">
-            New employees are automatically assigned Active status.
-          </p>
+          <p className="text-xs text-text-secondary">New employees are automatically assigned Active status.</p>
         )}
       </fieldset>
 
       {serverError && (
-        <div
-          role="alert"
-          className="rounded-lg bg-red-50 p-3 text-sm text-danger wrap-anywhere"
-        >
+        <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-danger wrap-anywhere">
           {serverError}
         </div>
       )}
 
       <div className="flex justify-end gap-3 border-t border-border pt-4">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={onCancel}
-          disabled={isSubmitting}
-        >
+        <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
           Cancel
         </Button>
 
-        <Button
-          type="submit"
-          isLoading={isSubmitting}
-          disabled={
-            isSubmitting || (isEditMode && !isDirty)
-          }
-        >
+        <Button type="submit" isLoading={isSubmitting} disabled={isSubmitting || (isEditMode && !isDirty)}>
           {isEditMode ? "Save Changes" : "Add Employee"}
         </Button>
       </div>
