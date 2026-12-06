@@ -13,23 +13,26 @@ import { env } from "./config/env.js";
 
 const app = express();
 
+if (env.NODE_ENV === "production") {
+  app.set("trust proxy", 1);
+}
+
 // Security middleware
 app.use(helmet());
 
-app.use(
-  cors({
-    origin: env.CLIENT_URL,
-    methods: ["GET", "POST", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "Authorization"],
-  })
-);
+if (env.NODE_ENV === "development") {
+  app.use(
+    "/api-docs",
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec)
+  );
+}
 
 // Rate limiting
 app.use("/api", apiLimiter);
 
 // Body parsing middleware
 app.use(express.json({ limit: "100kb" }));
-
 
 /**
  * @swagger
@@ -65,11 +68,7 @@ app.use("/api/employees", employeeRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 // API documentation
-app.use(
-  "/api-docs",
-  swaggerUi.serve,
-  swaggerUi.setup(swaggerSpec)
-);
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // Unknown routes
 app.use(notFound);
