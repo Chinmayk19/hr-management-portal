@@ -14,7 +14,11 @@ const employeeFields = {
 
 export const createEmployeeSchema = z.strictObject({
   ...employeeFields,
-  status: employeeFields.status.optional(),
+  status: z
+    .literal("Active", {
+      error: "New employees must have Active status",
+    })
+    .default("Active"),
 });
 
 export const updateEmployeeSchema = z
