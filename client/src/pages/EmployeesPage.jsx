@@ -1,21 +1,40 @@
+import { useState } from "react";
 import { useEmployees } from "../features/employees/hooks/useEmployees";
 import EmployeeTable from "../features/employees/components/EmployeeTable";
+import EmployeePagination from "../features/employees/components/EmployeePagination";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 
 const EmployeesPage = () => {
+  const [paginationState, setPaginationState] = useState({
+    page: 1,
+    limit: 10,
+  });
+
   const {
     data,
     isPending,
     isError,
     isFetching,
+    isPlaceholderData,
     refetch,
-  } = useEmployees({
-    page: 1,
-    limit: 10,
-  });
+  } = useEmployees(paginationState);
 
   const pagination = data?.pagination;
+
+  const handlePageChange = (page) => {
+    setPaginationState((prev) => ({
+      ...prev,
+      page,
+    }));
+  };
+
+  const handlePageSizeChange = (limit) => {
+    setPaginationState({
+      page: 1,
+      limit,
+    });
+  };
 
   return (
     <div className="min-w-0 space-y-6">
@@ -45,17 +64,27 @@ const EmployeesPage = () => {
         </Card>
       ) : (
         <Card className="min-w-0 overflow-hidden !p-0">
-          <EmployeeTable
-            employees={data?.data}
-            isLoading={isPending}
-          />
+          <div
+            className={
+              isPlaceholderData
+                ? "opacity-60 transition-opacity"
+                : "transition-opacity"
+            }
+            aria-busy={isFetching}
+          >
+            <EmployeeTable
+              employees={data?.data}
+              isLoading={isPending}
+            />
+          </div>
 
           {pagination && (
-            <div className="border-t border-border px-4 py-4 text-sm text-text-secondary">
-              Showing {data.data.length} of{" "}
-              {pagination.totalEmployees.toLocaleString("en-IN")}{" "}
-              employees
-            </div>
+            <EmployeePagination
+              pagination={pagination}
+              onPageChange={handlePageChange}
+              onPageSizeChange={handlePageSizeChange}
+              isFetching={isFetching}
+            />
           )}
         </Card>
       )}
